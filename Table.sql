@@ -1,7 +1,9 @@
 CREATE TABLE category (
     category_id INT PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL,
-    category_total_sales INT NOT NULL
+    category_total_sales INT NOT NULL,
+
+    CONSTRAINT chk_category_sales_nonnegative CHECK (category_total_sales >= 0)
 );
 
 CREATE TABLE supplier (
@@ -59,6 +61,7 @@ CREATE TABLE stock_receipt_item (
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_cost DECIMAL(10, 2) NOT NULL,
 
+    CONSTRAINT chk_receipt_item_unit_cost_nonnegative CHECK (unit_cost >= 0),
     FOREIGN KEY (stock_receipt_id) REFERENCES stock_receipt(stock_receipt_id),
     FOREIGN KEY (product_id) REFERENCES product(product_id)
 );
@@ -70,5 +73,11 @@ CREATE TABLE inventory (
     total_inventory_sales INT NOT NULL,
     total_inventory_value DECIMAL(10,2) NOT NULL,
     total_revenue DECIMAL(10,2) NOT NULL,
-    total_expenses DECIMAL(10,2) NOT NULL
+    total_expenses DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT chk_inventory_stock_nonnegative CHECK (total_quantity_in_stock >= 0),
+    CONSTRAINT chk_inventory_sales_nonnegative CHECK (total_inventory_sales >= 0),
+    CONSTRAINT chk_inventory_value_nonnegative CHECK (total_inventory_value >= 0),
+    CONSTRAINT chk_inventory_revenue_nonnegative CHECK (total_revenue >= 0),
+    CONSTRAINT chk_inventory_expenses_nonnegative CHECK (total_expenses >= 0)
 );

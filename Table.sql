@@ -4,7 +4,7 @@ CREATE TABLE category (
     category_total_sales INT NOT NULL,
 
     CONSTRAINT chk_category_sales_nonnegative CHECK (category_total_sales >= 0)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE supplier (
     supplier_id INT PRIMARY KEY,
@@ -12,7 +12,7 @@ CREATE TABLE supplier (
     contact_email VARCHAR(100),
     contact_phone VARCHAR(15),
     website_url VARCHAR(100)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE product (
     product_id INT PRIMARY KEY,
@@ -25,13 +25,13 @@ CREATE TABLE product (
 
     FOREIGN KEY (supplier_id) REFERENCES supplier(supplier_id),
     FOREIGN KEY (category_id) REFERENCES category(category_id)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE sale (
     sale_id INT PRIMARY KEY,
     sale_date DATETIME NOT NULL,
     total_amount DECIMAL(10, 2) NOT NULL CHECK (total_amount >= 0)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE sale_item (
     sale_item_id INT PRIMARY KEY,
@@ -42,7 +42,7 @@ CREATE TABLE sale_item (
 
     FOREIGN KEY (sale_id) REFERENCES sale(sale_id),
     FOREIGN KEY (product_id) REFERENCES product(product_id)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE stock_receipt (
     stock_receipt_id INT PRIMARY KEY,
@@ -51,7 +51,7 @@ CREATE TABLE stock_receipt (
     total_cost DECIMAL(10, 2) NOT NULL CHECK (total_cost >= 0),
 
     FOREIGN KEY (supplier_id) REFERENCES supplier(supplier_id)
-);
+) ENGINE=InnoDB;
 
 
 CREATE TABLE stock_receipt_item (
@@ -64,7 +64,7 @@ CREATE TABLE stock_receipt_item (
     CONSTRAINT chk_receipt_item_unit_cost_nonnegative CHECK (unit_cost >= 0),
     FOREIGN KEY (stock_receipt_id) REFERENCES stock_receipt(stock_receipt_id),
     FOREIGN KEY (product_id) REFERENCES product(product_id)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE inventory (
     inventory_id INT PRIMARY KEY,
@@ -80,4 +80,4 @@ CREATE TABLE inventory (
     CONSTRAINT chk_inventory_value_nonnegative CHECK (total_inventory_value >= 0),
     CONSTRAINT chk_inventory_revenue_nonnegative CHECK (total_revenue >= 0),
     CONSTRAINT chk_inventory_expenses_nonnegative CHECK (total_expenses >= 0)
-);
+) ENGINE=InnoDB;

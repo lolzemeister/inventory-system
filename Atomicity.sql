@@ -42,10 +42,12 @@ CREATE PROCEDURE record_sale(
     IN p_quantity INT
 )
 BEGIN
+    DECLARE v_stock_quantity INT;
     DECLARE v_category_id INT;
     DECLARE v_unit_price DECIMAL(10, 2);
     DECLARE v_total DECIMAL(10, 2);
 
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_stock_quantity = NULL;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK; -- Rollback the transaction in case of an error
@@ -53,20 +55,23 @@ BEGIN
     END;
 
     START TRANSACTION;
-    UPDATE product
-    SET stock_quantity = stock_quantity - p_quantity, total_product_sales = total_product_sales + p_quantity
-    WHERE product_id = p_product_id
-    AND p_quantity > 0
-    AND stock_quantity >= p_quantity;
 
-    IF ROW_COUNT() <> 1 THEN
+    -- Lock the product row until checkout commits or rolls back.
+    SELECT stock_quantity, category_id, selling_price
+    INTO v_stock_quantity, v_category_id, v_unit_price
+    FROM product
+    WHERE product_id = p_product_id
+    FOR UPDATE;
+
+    IF v_stock_quantity IS NULL OR p_quantity IS NULL
+       OR p_quantity <= 0 OR v_stock_quantity < p_quantity THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Unknown product, invalid quantity, or insufficient stock';
     END IF;
 
-    SELECT category_id, selling_price
-    INTO v_category_id, v_unit_price
-    FROM product
+    UPDATE product
+    SET stock_quantity = stock_quantity - p_quantity,
+        total_product_sales = total_product_sales + p_quantity
     WHERE product_id = p_product_id;
 
     SET v_total = p_quantity * v_unit_price;
